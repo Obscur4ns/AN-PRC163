@@ -1,0 +1,27 @@
+# Packed output and local signing material
+*.pbo
+*.bisign
+*.biprivatekey
+*.pem
+*.pfx
+*.key
+/build/
+/dist/
+/.hemttout/
+
+# Local tools and diagnostics
+.vs/
+.idea/
+__pycache__/
+*.rpt
+*.log
+*.bak
+*.tmp
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Local comparisons and recovery files
+/reference3833717324/
+/recovery/
+*.bundle
