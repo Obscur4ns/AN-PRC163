@@ -3,7 +3,8 @@ class CfgPatches {
         name = "UKSF AN/PRC-163";
         units[] = {
             "UKSF_PRC163_World",
-            "UKSF_PRC163_Battery_World"
+            "UKSF_PRC163_Battery_World",
+            "UKSF_PRC163_RT2Carrier"
         };
         weapons[] = {
             "ACRE_PRC163",
@@ -27,6 +28,7 @@ class CfgPatches {
             "ace_common",
             "ace_interact_menu",
             "A3_Weapons_F",
+            "A3_Weapons_F_Ammoboxes",
             "A3_Ui_F"
         };
         author = "UKSF Surplus";

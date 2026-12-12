@@ -8,9 +8,9 @@ class CfgAcreComponents {
             class CfgAcreDataInterface {
                 getListInfo = "acre_sys_prc152_fnc_getListInfo";
                 setVolume = "UKSF_PRC163_fnc_setVolume";
-                getVolume = "UKSF_PRC163_fnc_getVolume";
+                getVolume = "acre_sys_prc152_fnc_getVolume";
                 setSpatial = "UKSF_PRC163_fnc_setSpatial";
-                getSpatial = "UKSF_PRC163_fnc_getSpatial";
+                getSpatial = "acre_sys_prc152_fnc_getSpatial";
                 setChannelData = "acre_sys_prc152_fnc_setChannelData";
                 getChannelData = "acre_sys_prc152_fnc_getChannelData";
                 getCurrentChannelData = "acre_sys_prc152_fnc_getCurrentChannelData";
@@ -34,7 +34,7 @@ class CfgAcreComponents {
                 handleBeginTransmission = "acre_sys_prc152_fnc_handleBeginTransmission";
                 handleEndTransmission = "acre_sys_prc152_fnc_handleEndTransmission";
                 handleSignalData = "acre_sys_prc152_fnc_handleSignalData";
-                handleMultipleTransmissions = "UKSF_PRC163_fnc_handleMultipleTransmissions";
+                handleMultipleTransmissions = "acre_sys_prc152_fnc_handleMultipleTransmissions";
                 handlePTTDown = "UKSF_PRC163_fnc_handlePTTDown";
                 handlePTTUp = "UKSF_PRC163_fnc_handlePTTUp";
             };

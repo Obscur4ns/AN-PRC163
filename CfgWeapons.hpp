@@ -34,4 +34,5 @@ class CfgWeapons {
     };
 
     #include "CfgWeapons_IDs.hpp"
+    #include "CfgWeapons_IDs_Extra.hpp"
 };

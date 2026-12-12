@@ -5,7 +5,14 @@ params [
     ["_requireAvailable",true,[true]]
 ];
 
-if (isNull _unit) then {_unit = player};
+private _radioUnit = [] call UKSF_PRC163_fnc_getRadioUnit;
+
+if (
+    isNull _unit ||
+    {_unit isEqualTo player}
+) then {
+    _unit = _radioUnit;
+};
 
 private _prefix = "acre_prc163_id_";
 _radioA = toLower _radioA;
@@ -19,29 +26,75 @@ if (
     {isNil "acre_sys_radio_fnc_radioExists"} ||
     {!([_radioA] call acre_sys_radio_fnc_radioExists)} ||
     {!([_radioB] call acre_sys_radio_fnc_radioExists)}
-) exitWith {false};
-
-private _gear = ([_unit] call acre_sys_core_fnc_getGear) apply {toLower _x};
-if !(_radioA in _gear) exitWith {false};
-
-if (missionNamespace getVariable ["UKSF_PRC163_SingleInstancePilot",false]) then {
-    private _map = missionNamespace getVariable ["UKSF_PRC163_endpointMap",createHashMap];
-    private _entry = _map getOrDefault [_radioA,[]];
-    private _mappedB = toLower (_entry param [0,"",[""]]);
-    private _rackId = toLower (_entry param [1,"",[""]]);
-
-    if (
-        _mappedB isNotEqualTo _radioB ||
-        {_rackId isEqualTo ""} ||
-        {isNil "acre_sys_rack_fnc_getMountedRadio"} ||
-        {toLower ([_rackId] call acre_sys_rack_fnc_getMountedRadio) isNotEqualTo _radioB}
-    ) exitWith {false};
-} else {
-    if !(_radioB in _gear) exitWith {false};
+) exitWith {
+    false
 };
 
-if (!_requireAvailable) exitWith {true};
-if (isNil "acre_api_fnc_getCurrentRadioList") exitWith {false};
+private _gear = (
+    [_unit] call acre_sys_core_fnc_getGear
+) apply {
+    toLower _x
+};
 
-private _available = ([] call acre_api_fnc_getCurrentRadioList) apply {toLower _x};
-_radioA in _available && {_radioB in _available}
+if !(_radioA in _gear) exitWith {
+    false
+};
+
+if (
+    missionNamespace getVariable [
+        "UKSF_PRC163_SingleInstancePilot",
+        false
+    ]
+) then {
+    private _map = missionNamespace getVariable [
+        "UKSF_PRC163_endpointMap",
+        createHashMap
+    ];
+
+    private _entry = _map getOrDefault [
+        _radioA,
+        []
+    ];
+
+    private _mappedB = toLower (
+        _entry param [
+            0,
+            "",
+            [""]
+        ]
+    );
+
+    if (_mappedB isNotEqualTo _radioB) exitWith {
+        false
+    };
+
+    private _pool = missionNamespace getVariable [
+        "UKSF_PRC163_companionPool",
+        []
+    ];
+
+    if !(_radioB in _pool) exitWith {
+        false
+    };
+} else {
+    if !(_radioB in _gear) exitWith {
+        false
+    };
+};
+
+if (!_requireAvailable) exitWith {
+    true
+};
+
+if (isNil "acre_api_fnc_getCurrentRadioList") exitWith {
+    false
+};
+
+private _available = (
+    [] call acre_api_fnc_getCurrentRadioList
+) apply {
+    toLower _x
+};
+
+_radioA in _available &&
+{_radioB in _available}

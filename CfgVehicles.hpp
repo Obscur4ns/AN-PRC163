@@ -11,6 +11,31 @@ class CfgVehicles
             };
         };
     };
+
+    /*
+        V2 RT2 carrier.
+
+        This is NOT a second inventory radio and NOT an ACRE rack. It is one
+        invisible WeaponHolder-derived object per client, used only so ACRE's
+        normal server unique-ID tracker can rediscover the RT2 radio IDs.
+
+        The carrier reports its antenna position/direction from the associated
+        acre_player, so RT2 uses the PRC-163's own antenna component at the same
+        body-relative position as a handheld radio.
+    */
+    class ReammoBox_F;
+    class UKSF_PRC163_RT2Carrier: ReammoBox_F
+    {
+        author = "UKSF Surplus";
+        scope = 1;
+        scopeCurator = 0;
+        displayName = "";
+        model = "";
+        maximumLoad = 10000;
+        acre_antennaPosFnc = "UKSF_PRC163_fnc_getCarrierAntennaPos";
+        acre_antennaDirFnc = "UKSF_PRC163_fnc_getCarrierAntennaDir";
+    };
+
     class Item_Base_F;
     class UKSF_PRC163_World: Item_Base_F
     {
@@ -31,6 +56,7 @@ class CfgVehicles
             };
         };
     };
+
     class UKSF_PRC163_Battery_World: Item_Base_F
     {
         author = "UKSF Surplus";

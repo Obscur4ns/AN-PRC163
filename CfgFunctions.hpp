@@ -6,6 +6,7 @@ class CfgFunctions {
             class registerPresets {preInit = 1;};
             class registerKeybinds {preInit = 1;};
             class registerSettings {preInit = 1;};
+            class registerCarrierEvents {postInit = 1;};
             class registerInteractions {postInit = 1;};
             class initializeState {};
             class initializeBatteryState {};
@@ -15,6 +16,11 @@ class CfgFunctions {
             class resolvePair {};
             class normalizePairState {};
             class getTargetRadio {};
+            class getRadioUnit {};
+            class getCarrierAntennaPos {};
+            class getCarrierAntennaDir {};
+            class handleCarrierRadioId {};
+            class reconcileCarrier {};
             class getBatterySlot {};
             class getBatteryRecord {};
             class getBatteryRecords {};

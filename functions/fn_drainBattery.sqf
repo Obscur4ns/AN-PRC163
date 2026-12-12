@@ -3,172 +3,32 @@ params [
     ["_elapsedSeconds",0,[0]]
 ];
 
-private _enabled = missionNamespace getVariable [
-    "UKSF_PRC163_BatteriesEnabled",
-    true
-];
+if !(
+    missionNamespace getVariable [
+        "UKSF_PRC163_BatteriesEnabled",
+        true
+    ]
+) exitWith {0};
 
-if (!_enabled) exitWith {
-    0
-};
+if (_elapsedSeconds <= 0) exitWith {0};
 
-private _prefix = "acre_prc163_id_";
-private _sourceRadioId = toLower _radioId;
-
-if (
-    _sourceRadioId isEqualTo "" ||
-    {_sourceRadioId find _prefix != 0} ||
-    {_elapsedSeconds <= 0}
-) exitWith {
-    0
-};
-
-private _pilotEnabled = missionNamespace getVariable [
-    "UKSF_PRC163_SingleInstancePilot",
+private _pair = [
+    toLower _radioId,
+    player,
     false
+] call UKSF_PRC163_fnc_resolvePair;
+
+_pair params [
+    ["_radioA","",[""]],
+    ["_radioB","",[""]]
 ];
-
-private _radioA = "";
-private _radioB = "";
-
-if (_pilotEnabled) then {
-    private _endpointMap = missionNamespace getVariable [
-        "UKSF_PRC163_endpointMap",
-        createHashMap
-    ];
-
-    private _mapKeys = keys _endpointMap;
-    private _entry = _endpointMap getOrDefault [
-        _sourceRadioId,
-        []
-    ];
-
-    if (_entry isNotEqualTo []) then {
-        _radioA = _sourceRadioId;
-    } else {
-        private _statePrimary = [
-            _sourceRadioId,
-            "getState",
-            "prc163PrimaryRadio"
-        ] call acre_sys_data_fnc_dataEvent;
-
-        if (
-            !isNil "_statePrimary" &&
-            {_statePrimary isEqualType ""}
-        ) then {
-            _statePrimary = toLower _statePrimary;
-
-            if (_statePrimary in _mapKeys) then {
-                _radioA = _statePrimary;
-                _entry = _endpointMap getOrDefault [
-                    _radioA,
-                    []
-                ];
-            };
-        };
-
-        if (_radioA isEqualTo "") then {
-            private _primaryIndex = _mapKeys findIf {
-                private _candidateEntry = _endpointMap getOrDefault [
-                    _x,
-                    []
-                ];
-
-                toLower (
-                    _candidateEntry param [
-                        0,
-                        "",
-                        [""]
-                    ]
-                ) isEqualTo _sourceRadioId
-            };
-
-            if (_primaryIndex >= 0) then {
-                _radioA = _mapKeys select _primaryIndex;
-                _entry = _endpointMap getOrDefault [
-                    _radioA,
-                    []
-                ];
-            };
-        };
-    };
-
-    _radioA = toLower _radioA;
-    _radioB = toLower (
-        _entry param [
-            0,
-            "",
-            [""]
-        ]
-    );
-
-    private _gear = (
-        [player] call acre_sys_core_fnc_getGear
-    ) apply {
-        toLower _x
-    };
-
-    if (
-        !(_radioA in _gear) ||
-        {_radioA isEqualTo _radioB} ||
-        {_radioB find _prefix != 0}
-    ) then {
-        _radioA = "";
-        _radioB = "";
-    };
-} else {
-    private _number = parseNumber (
-        _sourceRadioId select [
-            count _prefix
-        ]
-    );
-
-    if (
-        _number >= 1 &&
-        {(_number mod 2) isEqualTo 1}
-    ) then {
-        private _candidateA = format [
-            "%1%2",
-            _prefix,
-            _number
-        ];
-
-        private _candidateB = format [
-            "%1%2",
-            _prefix,
-            _number + 1
-        ];
-
-        private _gear = (
-            [player] call acre_sys_core_fnc_getGear
-        ) apply {
-            toLower _x
-        };
-
-        if (
-            _candidateA in _gear &&
-            {_candidateB in _gear}
-        ) then {
-            _radioA = _candidateA;
-            _radioB = _candidateB;
-        };
-    };
-};
 
 if (
     _radioA isEqualTo "" ||
     {_radioB isEqualTo ""}
-) exitWith {
-    0
-};
+) exitWith {0};
 
-if !(
-    [
-        _radioA
-    ] call UKSF_PRC163_fnc_hasUsableBattery
-) exitWith {
-    0
-};
+if !([_radioA] call UKSF_PRC163_fnc_hasUsableBattery) exitWith {0};
 
 private _powerA = [
     _radioA,
@@ -180,106 +40,44 @@ private _powerB = [
     "getOnOffState"
 ] call acre_sys_data_fnc_dataEvent;
 
-private _poweredOn = (
+if !(
     _powerA isEqualTo 1 ||
     {_powerA isEqualTo true} ||
     {_powerB isEqualTo 1} ||
     {_powerB isEqualTo true}
-);
+) exitWith {0};
 
-if (!_poweredOn) exitWith {
-    0
-};
-
-private _chargeA = [
+private _charge = [
     _radioA,
     "getState",
     "prc163BatteryCharge"
 ] call acre_sys_data_fnc_dataEvent;
 
-private _chargeB = [
-    _radioB,
-    "getState",
-    "prc163BatteryCharge"
-] call acre_sys_data_fnc_dataEvent;
-
-private _healthA = [
+private _health = [
     _radioA,
     "getState",
     "prc163BatteryHealth"
 ] call acre_sys_data_fnc_dataEvent;
 
-private _healthB = [
-    _radioB,
-    "getState",
-    "prc163BatteryHealth"
-] call acre_sys_data_fnc_dataEvent;
+if (
+    isNil "_charge" ||
+    {!(_charge isEqualType 0)}
+) then {_charge = 0};
 
-if (isNil "_chargeA") then {
-    _chargeA = 0;
-};
+if (
+    isNil "_health" ||
+    {!(_health isEqualType 0)}
+) then {_health = 1};
 
-if (isNil "_chargeB") then {
-    _chargeB = _chargeA;
-};
-
-if (isNil "_healthA") then {
-    _healthA = 1;
-};
-
-if (isNil "_healthB") then {
-    _healthB = _healthA;
-};
-
-private _charge = (
-    (_chargeA min _chargeB) max 0
-) min 1;
-
-private _health = (
-    (_healthA min _healthB) max 0.05
-) min 1;
+_charge = (_charge max 0) min 1;
+_health = (_health max 0.05) min 1;
 
 private _baseLifeHours = missionNamespace getVariable [
     "UKSF_PRC163_BatteryLifeHours",
     12
 ];
 
-private _dualWatchExtra = missionNamespace getVariable [
-    "UKSF_PRC163_BatteryDualWatchExtra",
-    0.25
-];
-
-private _receiveExtra = missionNamespace getVariable [
-    "UKSF_PRC163_BatteryReceiveExtra",
-    0.5
-];
-
-private _transmitExtra = missionNamespace getVariable [
-    "UKSF_PRC163_BatteryTransmitExtra",
-    5
-];
-
-private _lowThreshold = missionNamespace getVariable [
-    "UKSF_PRC163_BatteryLowThreshold",
-    0.1
-];
-
-private _criticalThreshold = missionNamespace getVariable [
-    "UKSF_PRC163_BatteryCriticalThreshold",
-    0.05
-];
-
-if (_baseLifeHours <= 0) then {
-    _baseLifeHours = 12;
-};
-
-_lowThreshold = (
-    (_lowThreshold max 0) min 1
-);
-
-_criticalThreshold = (
-    (_criticalThreshold max 0) min _lowThreshold
-);
+if (_baseLifeHours <= 0) then {_baseLifeHours = 12};
 
 private _multiplier = 1;
 
@@ -290,26 +88,41 @@ private _dualWatch = [
 ] call acre_sys_data_fnc_dataEvent;
 
 if (_dualWatch isEqualTo 1) then {
-    _multiplier = _multiplier + _dualWatchExtra;
+    _multiplier = _multiplier + (
+        missionNamespace getVariable [
+            "UKSF_PRC163_BatteryDualWatchExtra",
+            0.25
+        ]
+    );
 };
 
-private _receivingA = [
+/*
+    Native PRC-152 handleMultipleTransmissions maintains receivingSignal scratch
+    on each physical endpoint. Consume that local scratch instead of generating
+    networked receive-indicator state from a custom speaking-loop callback.
+*/
+private _signalA = [
     _radioA,
-    "getState",
-    "prc163ReceivingA"
-] call acre_sys_data_fnc_dataEvent;
+    "receivingSignal",
+    0
+] call acre_sys_data_fnc_getScratchData;
 
-private _receivingB = [
-    _radioA,
-    "getState",
-    "prc163ReceivingB"
-] call acre_sys_data_fnc_dataEvent;
+private _signalB = [
+    _radioB,
+    "receivingSignal",
+    0
+] call acre_sys_data_fnc_getScratchData;
 
-if (_receivingA isEqualTo 1) then {
+private _receiveExtra = missionNamespace getVariable [
+    "UKSF_PRC163_BatteryReceiveExtra",
+    0.5
+];
+
+if (_signalA isEqualType 0 && {_signalA > 0}) then {
     _multiplier = _multiplier + _receiveExtra;
 };
 
-if (_receivingB isEqualTo 1) then {
+if (_signalB isEqualType 0 && {_signalB > 0}) then {
     _multiplier = _multiplier + _receiveExtra;
 };
 
@@ -329,71 +142,62 @@ if (
     _transmittingA isEqualTo 1 ||
     {_transmittingB isEqualTo 1}
 ) then {
-    _multiplier = _multiplier + _transmitExtra;
+    _multiplier = _multiplier + (
+        missionNamespace getVariable [
+            "UKSF_PRC163_BatteryTransmitExtra",
+            5
+        ]
+    );
 };
-
-private _effectiveLifeSeconds = (
-    _baseLifeHours *
-    3600 *
-    _health
-);
 
 private _drain = (
     _elapsedSeconds /
-    _effectiveLifeSeconds
+    (_baseLifeHours * 3600 * _health)
 ) * _multiplier;
 
 private _newCharge = (
     _charge - _drain
 ) max 0;
 
-private _lowWarnedA = [
+private _lowThreshold = (
+    (
+        missionNamespace getVariable [
+            "UKSF_PRC163_BatteryLowThreshold",
+            0.1
+        ]
+    ) max 0
+) min 1;
+
+private _criticalThreshold = (
+    (
+        missionNamespace getVariable [
+            "UKSF_PRC163_BatteryCriticalThreshold",
+            0.05
+        ]
+    ) max 0
+) min _lowThreshold;
+
+private _lowWarned = [
     _radioA,
     "getState",
     "prc163BatteryLowWarned"
 ] call acre_sys_data_fnc_dataEvent;
 
-private _lowWarnedB = [
-    _radioB,
-    "getState",
-    "prc163BatteryLowWarned"
-] call acre_sys_data_fnc_dataEvent;
-
-private _criticalWarnedA = [
+private _criticalWarned = [
     _radioA,
     "getState",
     "prc163BatteryCriticalWarned"
 ] call acre_sys_data_fnc_dataEvent;
 
-private _criticalWarnedB = [
-    _radioB,
-    "getState",
-    "prc163BatteryCriticalWarned"
-] call acre_sys_data_fnc_dataEvent;
+if (
+    isNil "_lowWarned" ||
+    {!(_lowWarned in [0,1])}
+) then {_lowWarned = 0};
 
-if (isNil "_lowWarnedA") then {
-    _lowWarnedA = 0;
-};
-
-if (isNil "_lowWarnedB") then {
-    _lowWarnedB = 0;
-};
-
-if (isNil "_criticalWarnedA") then {
-    _criticalWarnedA = 0;
-};
-
-if (isNil "_criticalWarnedB") then {
-    _criticalWarnedB = 0;
-};
-
-private _lowWarned = (
-    _lowWarnedA max _lowWarnedB
-);
-
-private _criticalWarned = (
-    _criticalWarnedA max _criticalWarnedB
-);
+if (
+    isNil "_criticalWarned" ||
+    {!(_criticalWarned in [0,1])}
+) then {_criticalWarned = 0};
 
 if (_newCharge > _lowThreshold) then {
     _lowWarned = 0;
@@ -453,46 +257,31 @@ if (
     _criticalWarned = 1;
 };
 
-{
-    [
-        _x,
-        "setState",
-        [
-            "prc163BatteryCharge",
-            _newCharge
-        ]
+private _setIfChanged = {
+    params ["_name","_value"];
+
+    private _current = [
+        _radioA,
+        "getState",
+        _name
     ] call acre_sys_data_fnc_dataEvent;
 
-    [
-        _x,
-        "setState",
+    if (
+        isNil "_current" ||
+        {!(_current isEqualTo _value)}
+    ) then {
         [
-            "prc163BatteryHealth",
-            _health
-        ]
-    ] call acre_sys_data_fnc_dataEvent;
+            _radioA,
+            "setState",
+            [_name,_value]
+        ] call acre_sys_data_fnc_dataEvent;
+    };
+};
 
-    [
-        _x,
-        "setState",
-        [
-            "prc163BatteryLowWarned",
-            _lowWarned
-        ]
-    ] call acre_sys_data_fnc_dataEvent;
-
-    [
-        _x,
-        "setState",
-        [
-            "prc163BatteryCriticalWarned",
-            _criticalWarned
-        ]
-    ] call acre_sys_data_fnc_dataEvent;
-} forEach [
-    _radioA,
-    _radioB
-];
+["prc163BatteryCharge",_newCharge] call _setIfChanged;
+["prc163BatteryHealth",_health] call _setIfChanged;
+["prc163BatteryLowWarned",_lowWarned] call _setIfChanged;
+["prc163BatteryCriticalWarned",_criticalWarned] call _setIfChanged;
 
 missionNamespace setVariable [
     "UKSF_PRC163_lastBatteryDrain",

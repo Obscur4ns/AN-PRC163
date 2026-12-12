@@ -1,4 +1,6 @@
-if (isNull player) exitWith {
+private _radioUnit = [] call UKSF_PRC163_fnc_getRadioUnit;
+
+if (isNull _radioUnit) exitWith {
     ""
 };
 
@@ -55,7 +57,7 @@ private _resolvedPrimary = "";
 {
     private _pair = [
         _x,
-        player,
+        _radioUnit,
         false
     ] call UKSF_PRC163_fnc_resolvePair;
 
@@ -74,24 +76,39 @@ if !(_resolvedPrimary isEqualTo "") exitWith {
     _resolvedPrimary
 };
 
-private _pilotEnabled = missionNamespace getVariable [
-    "UKSF_PRC163_SingleInstancePilot",
-    false
-];
-
-if (_pilotEnabled) then {
+if (
+    missionNamespace getVariable [
+        "UKSF_PRC163_SingleInstancePilot",
+        false
+    ]
+) then {
     private _endpointMap = missionNamespace getVariable [
         "UKSF_PRC163_endpointMap",
         createHashMap
     ];
 
-    private _mapKeys = keys _endpointMap;
-    _mapKeys sort true;
+    private _entries = (
+        keys _endpointMap
+    ) apply {
+        [
+            parseNumber (
+                _x select [
+                    count _prefix
+                ]
+            ),
+            _x
+        ]
+    };
+
+    _entries sort true;
 
     {
-        private _radioA = toLower _x;
+        private _radioA = toLower (
+            _x select 1
+        );
+
         private _entry = _endpointMap getOrDefault [
-            _x,
+            _radioA,
             []
         ];
 
@@ -107,16 +124,16 @@ if (_pilotEnabled) then {
             [
                 _radioA,
                 _radioB,
-                player,
+                _radioUnit,
                 false
             ] call UKSF_PRC163_fnc_isPairHealthy
         ) exitWith {
             _resolvedPrimary = _radioA;
         };
-    } forEach _mapKeys;
+    } forEach _entries;
 } else {
     private _gear = (
-        [player] call acre_sys_core_fnc_getGear
+        [_radioUnit] call acre_sys_core_fnc_getGear
     ) apply {
         toLower _x
     };
@@ -158,7 +175,7 @@ if (_pilotEnabled) then {
                 [
                     _radioA,
                     _radioB,
-                    player,
+                    _radioUnit,
                     false
                 ] call UKSF_PRC163_fnc_isPairHealthy
             ) exitWith {

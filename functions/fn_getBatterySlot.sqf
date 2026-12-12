@@ -1,14 +1,20 @@
 params [
     ["_radioId","",[""]],
-    ["_unit",player,[objNull]]
+    ["_unit",objNull,[objNull]]
 ];
 
-if (isNull _unit) exitWith {
-    -1
+private _radioUnit = [] call UKSF_PRC163_fnc_getRadioUnit;
+
+if (
+    isNull _unit ||
+    {_unit isEqualTo player}
+) then {
+    _unit = _radioUnit;
 };
 
-private _prefix = "acre_prc163_id_";
+if (isNull _unit) exitWith {-1};
 
+private _prefix = "acre_prc163_id_";
 _radioId = toLower _radioId;
 
 if (_radioId isEqualTo "") then {
@@ -20,14 +26,7 @@ if (_radioId isEqualTo "") then {
 if (
     _radioId isEqualTo "" ||
     {_radioId find _prefix != 0}
-) exitWith {
-    -1
-};
-
-private _pilotEnabled = missionNamespace getVariable [
-    "UKSF_PRC163_SingleInstancePilot",
-    false
-];
+) exitWith {-1};
 
 private _radios = (
     [_unit] call acre_sys_core_fnc_getGear
@@ -35,7 +34,12 @@ private _radios = (
     toLower _x
 };
 
-if (_pilotEnabled) then {
+if (
+    missionNamespace getVariable [
+        "UKSF_PRC163_SingleInstancePilot",
+        false
+    ]
+) then {
     private _visibleEntries = (
         _radios select {
             _x find _prefix isEqualTo 0
@@ -58,71 +62,28 @@ if (_pilotEnabled) then {
     if (_radioId in _radios) then {
         _primary = _radioId;
     } else {
-        private _statePrimary = [
+        private _pair = [
             _radioId,
-            "getState",
-            "prc163PrimaryRadio"
-        ] call acre_sys_data_fnc_dataEvent;
+            _unit,
+            false
+        ] call UKSF_PRC163_fnc_resolvePair;
 
-        if (
-            !isNil "_statePrimary" &&
-            {_statePrimary isEqualType ""}
-        ) then {
-            _statePrimary = toLower _statePrimary;
-
-            if (_statePrimary in _radios) then {
-                _primary = _statePrimary;
-            };
-        };
-
-        if (_primary isEqualTo "") then {
-            private _endpointMap = missionNamespace getVariable [
-                "UKSF_PRC163_endpointMap",
-                createHashMap
-            ];
-
-            private _primaryIndex = (
-                keys _endpointMap
-            ) findIf {
-                private _entry = _endpointMap getOrDefault [
-                    _x,
-                    []
-                ];
-
-                toLower (
-                    _entry param [
-                        0,
-                        "",
-                        [""]
-                    ]
-                ) isEqualTo _radioId
-            };
-
-            if (_primaryIndex >= 0) then {
-                private _candidate = toLower (
-                    (
-                        keys _endpointMap
-                    ) select _primaryIndex
-                );
-
-                if (_candidate in _radios) then {
-                    _primary = _candidate;
-                };
-            };
-        };
+        _primary = toLower (
+            _pair param [
+                0,
+                "",
+                [""]
+            ]
+        );
     };
 
-    if (_primary isEqualTo "") exitWith {
-        -1
-    };
+    if (_primary isEqualTo "") exitWith {-1};
 
     private _slotIndex = _visibleEntries findIf {
         (_x select 1) isEqualTo _primary
     };
 
-    if (_slotIndex < 0) exitWith {
-        -1
-    };
+    if (_slotIndex < 0) exitWith {-1};
 
     _slotIndex + 1
 } else {
@@ -132,9 +93,7 @@ if (_pilotEnabled) then {
         ]
     );
 
-    if (_number < 1) exitWith {
-        -1
-    };
+    if (_number < 1) exitWith {-1};
 
     private _radioANumber = if (
         (_number mod 2) isEqualTo 1
@@ -159,9 +118,7 @@ if (_pilotEnabled) then {
     if (
         !(_radioA in _radios) ||
         {!(_radioB in _radios)}
-    ) exitWith {
-        -1
-    };
+    ) exitWith {-1};
 
     ((_radioANumber - 1) / 2) + 1
 }
