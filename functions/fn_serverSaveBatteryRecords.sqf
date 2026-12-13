@@ -9,6 +9,7 @@ if (_callerOwner > 0 && {owner _unit != _callerOwner}) exitWith {false};
 private _uid = getPlayerUID _unit;
 if (_uid isEqualTo "") exitWith {false};
 
+["saveAccepted"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
 private _clean = [];
 {
     if (_x isEqualType [] && {count _x >= 5}) then {
@@ -39,7 +40,14 @@ private _index = _players findIf {(_x param [0,"",[""]]) isEqualTo _uid};
 private _record = [_uid,_clean];
 if (_index < 0) then {_players pushBack _record} else {_players set [_index,_record]};
 profileNamespace setVariable ["UKSF_PRC163_BatteryStore",[_version,_players]];
-saveProfileNamespace;
+private _recordTime = localNamespace getVariable "UKSF_PRC163_diagTime";
+if (isNil "_recordTime") then {
+    saveProfileNamespace;
+} else {
+    private _started = diag_tickTime;
+    saveProfileNamespace;
+    ["profileSave",diag_tickTime - _started] call _recordTime;
+};
 missionNamespace setVariable ["UKSF_PRC163_lastBatterySave",[_uid,_clean,_requestId]];
 
 private _targetOwner = if (_callerOwner > 2) then {_callerOwner} else {owner _unit};

@@ -153,6 +153,7 @@ if (
         "CAN_COLLIDE"
     ];
 
+    ["carrierCreate"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
     _carrier allowDamage false;
     _carrier enableSimulationGlobal false;
     _carrier hideObjectGlobal true;
@@ -389,6 +390,7 @@ if (
         false
     ];
 
+    ["idTimeout"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
     _pending = false;
 
     diag_log "UKSF_PRC163 V2 CARRIER: companion ID request timed out; retry enabled.";
@@ -398,6 +400,7 @@ if (
     count _pool < count _primaries &&
     {!_pending}
 ) then {
+    ["idRequest"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
     [
         "acre_getRadioId",
         [
@@ -481,6 +484,7 @@ for "_i" from 0 to (_pairCount - 1) do {
     );
 
     if (_newCompanion isNotEqualTo _oldCompanion) then {
+        ["bindingRetired"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
         private _pairIds = [
             _oldPrimary,
             _oldCompanion

@@ -4,6 +4,7 @@ private _callerOwner = remoteExecutedOwner;
 if (_callerOwner > 0 && {owner _unit != _callerOwner}) exitWith {false};
 private _uid = getPlayerUID _unit;
 if (_uid isEqualTo "") exitWith {false};
+["loadAccepted"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
 private _store = profileNamespace getVariable ["UKSF_PRC163_BatteryStore",[1,[]]];
 if !(_store isEqualType [] && {count _store >= 2}) then {_store = [1,[]]};
 private _version = _store param [0,1,[0]];

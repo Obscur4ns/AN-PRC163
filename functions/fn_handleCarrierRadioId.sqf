@@ -99,7 +99,12 @@ private _pool = missionNamespace getVariable [
     []
 ];
 
-_pool pushBackUnique _radioId;
+private _poolIndex = _pool pushBackUnique _radioId;
+if (_poolIndex < 0) then {
+    ["idDuplicate"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
+} else {
+    ["idAdded"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
+};
 
 _pool = _pool apply {
     toLower _x

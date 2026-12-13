@@ -52,9 +52,23 @@ if (
 };
 
 
+// Measure the entire tick, including early exits in the individual callbacks.
+private _registerTick = {
+    params ["_task","_delay","_name"];
+    [{
+        params ["_args"];
+        _args params ["_task","_name"];
+        private _record = localNamespace getVariable "UKSF_PRC163_diagTime";
+        if (isNil "_record") exitWith {call _task};
+        private _started = diag_tickTime;
+        call _task;
+        [_name,diag_tickTime - _started] call _record;
+    },_delay,[_task,_name]] call CBA_fnc_addPerFrameHandler;
+};
+
 [{
     [] call UKSF_PRC163_fnc_reconcileCarrier;
-},0.5] call CBA_fnc_addPerFrameHandler;
+},0.5,"carrier"] call _registerTick;
 
 [{
     if (isNull player) exitWith {};
@@ -230,7 +244,7 @@ if (
             _unloadId
         ];
     };
-},0.1] call CBA_fnc_addPerFrameHandler;
+},0.1,"zeus"] call _registerTick;
 
 [{
     if (isNull player) exitWith {};
@@ -371,6 +385,7 @@ if (
                 true
             ];
 
+            ["loadSent"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
             [
                 player
             ] remoteExecCall [
@@ -1001,6 +1016,7 @@ if (
             true
         ];
 
+        ["loadSent"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
         [player] remoteExecCall [
             "UKSF_PRC163_fnc_serverLoadBatteryRecords",
             2
@@ -1360,7 +1376,7 @@ if (
         "UKSF_PRC163_batteryDrainTimes",
         _drainTimes
     ];
-},1] call CBA_fnc_addPerFrameHandler;
+},1,"battery"] call _registerTick;
 
 [{
     if (isNull player) exitWith {};
@@ -1375,7 +1391,7 @@ if (
     [
         false
     ] call UKSF_PRC163_fnc_saveBatteryRecords;
-},60] call CBA_fnc_addPerFrameHandler;
+},60,"autosave"] call _registerTick;
 
 addMissionEventHandler [
     "MPEnded",

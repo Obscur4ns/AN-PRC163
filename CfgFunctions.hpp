@@ -10,6 +10,7 @@ class CfgFunctions {
             class registerInteractions {postInit = 1;};
             class initializeState {};
             class initializeBatteryState {};
+            class diagnostics {};
             class monitorRadios {postInit = 1;};
             class getInteractionChildren {};
             class isPairHealthy {};

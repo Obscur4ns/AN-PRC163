@@ -18,5 +18,6 @@ missionNamespace setVariable ["UKSF_PRC163_batteryPendingAt",diag_tickTime];
 missionNamespace setVariable ["UKSF_PRC163_lastBatterySent",_cache];
 missionNamespace setVariable ["UKSF_PRC163_lastBatterySaveRequest",[diag_tickTime,_cache,_force,_requestId]];
 
+["saveSent"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
 [player,_records,_requestId] remoteExecCall ["UKSF_PRC163_fnc_serverSaveBatteryRecords",2];
 true

@@ -34,6 +34,7 @@ if (_isSaveAck) exitWith {
     private _pendingId = missionNamespace getVariable ["UKSF_PRC163_batteryPendingRequestId",-2];
     if (_requestId isNotEqualTo _pendingId) exitWith {true};
 
+    ["ackMatched"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
     if (_clean isEqualTo _local) then {
         missionNamespace setVariable ["UKSF_PRC163_batteryLocalDirty",false];
         missionNamespace setVariable ["UKSF_PRC163_batteryPendingRequestId",-1];

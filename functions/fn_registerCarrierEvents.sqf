@@ -32,6 +32,7 @@ if (
                         ]
                     ) isEqualTo _uid
                 ) then {
+                    ["carrierDelete"] call (localNamespace getVariable ["UKSF_PRC163_diagCount",{}]);
                     deleteVehicle _x;
                 };
             } forEach (
